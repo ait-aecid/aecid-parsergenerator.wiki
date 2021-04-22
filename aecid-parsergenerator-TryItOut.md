@@ -65,7 +65,7 @@ _Reflection: Token-based vs character-based templates: While the parser generato
 
 The following figure shows a graphical visualization of the parser tree. The green node represents the root node that connects all events and has to be replaced manually by a parsing model for the timestamp. Orange nodes represent fixed strings and blue nodes represent variables. Note that blue nodes were manually labeled for this plot in order to make it easier to understand their meaning.
 
-FIGURE EXIM!!
+<img src="https://github.com/ait-aecid/aecid-parsergenerator/wiki/images/tree_mail.png" width="500">
 
 ### Try it out: Adapt list of delimiters
 To understand the importance of delimiters, try to reduce the list to include only whitespace and analyze the results. For this, open the configuration file with any text editor, e.g.,
@@ -149,7 +149,8 @@ Below are the templates generated using the default configuration for Audit log 
 9: type=PATH msg=audit(§): item=§ name=§ §=§ dev=§ mode=§ ouid=§ ogid=§ rdev=§ nametype=§ nametype=§
 ```
 
-FIGURE 2 einbeinden
+[[images/tree_audit.png | width=100]]
+
 
 ### Try it out: Parser improvements
 The last two event templates (lines 8. and 9.) both contain ``§=§``, which is different to all other key-value pairs where only the values were transformed to variables and keys remained static tokens. The two PATH type events (lines 2. and 5.) suggest that the keys ``nametype`` and ``inode`` were incorrectly merged to a variable by the parser generator. The reason for this is that both events are too similar, i.e., their similarity does not exceed the ``merge_similarity`` threshold from the configuration. It is possible to fix this issue by increasing the threshold for merging two templates to a value larger than 1, however, this also introduces new problems. In particular, branches with few distinct tokens that are followed by similar nodes and should thus be merged, e.g., frequently occurring values following ``a3=``, remain as static nodes rather than variables.
