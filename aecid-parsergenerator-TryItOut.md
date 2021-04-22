@@ -13,17 +13,12 @@ head -n 9 data/in/mainlog
 and identify the occurring event types.
 
 ```
-1: 2020-02-29 00:03:40 1j7pbY-0008Ht-Oi <= kelsey@mail.cup.com 
-    U=www-data P=local S=2324 id=O82V79Bod2zWze3R@mail.cup.com
-2: 2020-02-29 00:03:40 1j7pbY-0008Ht-Oi => latrice 
-    <latrice@mail.cup.com> R=local_user T=mail_spool
-3: 2020-02-29 00:03:40 1j7pbY-0008Ht-Oi => maile 
-    <maile@mail.cup.com> R=local_user T=mail_spool
+1: 2020-02-29 00:03:40 1j7pbY-0008Ht-Oi <= kelsey@mail.cup.com U=www-data P=local S=2324 id=O82V79Bod2zWze3R@mail.cup.com
+2: 2020-02-29 00:03:40 1j7pbY-0008Ht-Oi => latrice <latrice@mail.cup.com> R=local_user T=mail_spool
+3: 2020-02-29 00:03:40 1j7pbY-0008Ht-Oi => maile <maile@mail.cup.com> R=local_user T=mail_spool
 4: 2020-02-29 00:03:40 1j7pbY-0008Ht-Oi Completed
-5: 2020-02-29 00:04:23 1j7pcF-0008Ic-AW <= karri@mail.cup.com 
-    U=www-data P=local S=1370 id=sDEhVuP5_htB0eUC@mail.cup.com
-6: 2020-02-29 00:04:23 1j7pcF-0008Ic-AW => georgie 
-    <georgie@mail.cup.com> R=local_user T=mail_spool
+5: 2020-02-29 00:04:23 1j7pcF-0008Ic-AW <= karri@mail.cup.com U=www-data P=local S=1370 id=sDEhVuP5_htB0eUC@mail.cup.com
+6: 2020-02-29 00:04:23 1j7pcF-0008Ic-AW => georgie <georgie@mail.cup.com> R=local_user T=mail_spool
 7: 2020-02-29 00:04:23 1j7pcF-0008Ic-AW Completed
 8: 2020-02-29 00:04:25 Start queue run: pid=31912
 9: 2020-02-29 00:04:25 End queue run: pid=31912
@@ -66,7 +61,7 @@ Below in each line one of the 7 different templates that were created is given. 
 6: § <= § U=§ P=local S=§ id=§
 7: § Completed
 ```
-_ Reflection: Token-based vs character-based templates: While the parser generator analyzes the tokens of log lines, the template generator from https://github.com/ait-aecid/aecid-template-generator uses character-based string alignments to create patterns suitable for parsing logs. Compare the result of a token-based template generator with character-based templates. Clearly, character-based templates provide additional information, such as partial mail addresses and constant substrings within IDs. However, they are also more likely to be affected by random mismatches of substrings and tend to overfit the data. There is no clear preference to either token- or character-based parser generation, and the selection of an appropriate approach ultimately depends on the use case and log data at hand._
+_Reflection: Token-based vs character-based templates: While the parser generator analyzes the tokens of log lines, the template generator from https://github.com/ait-aecid/aecid-template-generator uses character-based string alignments to create patterns suitable for parsing logs. Compare the result of a token-based template generator with character-based templates. Clearly, character-based templates provide additional information, such as partial mail addresses and constant substrings within IDs. However, they are also more likely to be affected by random mismatches of substrings and tend to overfit the data. There is no clear preference to either token- or character-based parser generation, and the selection of an appropriate approach ultimately depends on the use case and log data at hand._
 
 The following figure shows a graphical visualization of the parser tree. The green node represents the root node that connects all events and has to be replaced manually by a parsing model for the timestamp. Orange nodes represent fixed strings and blue nodes represent variables. Note that blue nodes were manually labeled for this plot in order to make it easier to understand their meaning.
 
@@ -91,12 +86,11 @@ delimiters = [' ']
 
 Then run the parser generator again and review the results. The generated templates are of lower quality (i.e., less specific), because the parser generator was not able to differentiate between tokens of key-value pairs. Change the delimiter list back to its original setting to fix this issue.
 
-
-Setting the thresholds ``theta_i`` is usually the most difficult part of configuring the parser generator. It is visible in the logs shown before that the ``Start queue run`` and ``End queue run`` events occur less frequently in comparison to the variable tokens, and accordingly ``theta_1`` should be set to a relatively low value so that these tokens pass the check of Rule 1 and no variable is created. Each of these two events occurs in almost 1 in 20 lines and thus ``theta_1=0.05`` is set. Due to the fact that there are two such events and their combined relative frequencies must exceed ``theta_3`` to be added as static nodes, ``theta_3=0.1`` is set. Values for other ``theta_i`` are less relevant for this log data set and thus not discussed.
+Setting the thresholds ``theta_i`` is usually the most difficult part of configuring the parser generator. It is visible in the logs shown before that the ``Start queue run`` and ``End queue run`` events occur less frequently in comparison to the variable tokens, and accordingly ``theta1`` should be set to a relatively low value so that these tokens pass the check of Rule 1 and no variable is created. Each of these two events occurs in almost 1 in 20 lines and thus ``theta1=0.05`` is set. Due to the fact that there are two such events and their combined relative frequencies must exceed ``theta3`` to be added as static nodes, ``theta3=0.1`` is set. Values for other ``theta_i`` are less relevant for this log data set and thus not discussed.
 
 
 ### Try it out: Adjust configured thresholds
-Try to run the parser generator with a higher value for ``theta_3``, e.g., ``theta_3=0.2``. The expected behavior is that the ``Start`` and ``End`` tokens are merged to a variable, because their combined relative frequencies do not exceed ``theta_3``. Also try to change other ``theta_i`` and observe the changes of the resulting parser models. To do this, open the configuration file again using:
+Try to run the parser generator with a higher value for ``theta3``, e.g., ``theta3=0.2``. The expected behavior is that the ``Start`` and ``End`` tokens are merged to a variable, because their combined relative frequencies do not exceed ``theta3``. Also try to change other ``theta_i`` and observe the changes of the resulting parser models. To do this, open the configuration file again using:
 
 ```
 vim PGConfig.py
@@ -116,85 +110,47 @@ merge_similarity = 0.8 # Threshold to merge branches [0, 1]
 
 ## Audit logs
 
-Similar to the logs of the Exim service, it is possible to differentiate between different Audit log events. The sample logs displayed in Fig. \ref{fig:audit_logs} make it clear that the ``type`` parameter at the beginning of each log line defines which key-value pairs will appear in the remainder of the line. It therefore makes sense to create a branch in the parser tree at this token. However, going through the log file in more detail shows that some event types appear much more infrequent than others. For example, the type ``USER\_AUTH`` only appears in 4 of the 20000 log lines. To avoid setting $\theta_1$ to such a small value and accept many unnecessary branches at other points of the tree, it is possible to specify a list of positions in the variable ``force\_var`` where the parser generator produces branches for all occurring tokens. Since the fixed string ``type`` is at position 0 and the equals sign is at position 1, the position 2 is appended to this list, i.e., ``force\_var = [2]``.
+Similar to the logs of the Exim service, it is possible to differentiate between different Audit log events. The sample logs displayed below make it clear that the ``type`` parameter at the beginning of each log line defines which key-value pairs will appear in the remainder of the line. It therefore makes sense to create a branch in the parser tree at this token. However, going through the log file in more detail shows that some event types appear much more infrequent than others. For example, the type ``USER_AUTH`` only appears in 4 of the 20000 log lines. To avoid setting ``theta1`` to such a small value and accept many unnecessary branches at other points of the tree, it is possible to specify a list of positions in the variable ``force_var`` where the parser generator produces branches for all occurring tokens. Since the fixed string ``type`` is at position 0 and the equals sign is at position 1, the position 2 is appended to this list, i.e., ``force_var = [2]``.
 
-\begin{trailer}{Try it out: Run parser generator on Audit logs}
-	As with the Exim Mainlog file, first view the first five lines of the log file for a manual analysis using the command:
-	\begin{verbatim}
-	head -n 5 data/in/mainlog
-	\end{verbatim}
-	and then copy and review the default configurations for Audit logs.
-	\begin{verbatim}
-	cp configs/PGConfig_audit.py PGConfig.py
-	cat PGConfig.py
-	\end{verbatim}
-	Finally, start the parser generator script and then view the results as before.
-	\begin{verbatim}
-	python3 AECIDpg.py
-	\end{verbatim}
-\end{trailer}
+### Try it out: Run parser generator on Audit logs}
+As with the Exim Mainlog file, first view the first five lines of the log file for a manual analysis using the command:
+```
+head -n 5 data/in/mainlog
+```
+and then copy and review the default configurations for Audit logs.
+```
+cp configs/PGConfig_audit.py PGConfig.py
+cat PGConfig.py
+```
+Finally, start the parser generator script and then view the results as before.
+```
+python3 AECIDpg.py
+```
 
-\begin{figure}
-\centering
-\begin{verbatim}
-1: type=SYSCALL msg=audit(1582963860.249:1302615): arch=c000003e syscall=2
-    success=no exit=-20 a0=7fb7c57d8eb8 a1=80000 a2=1b6 a3=1 items=1
-    ppid=21864 pid=26020 auid=4294967295 uid=33 gid=33 euid=33 suid=33
-    fsuid=33 egid=33 sgid=33 fsgid=33 tty=(none) ses=4294967295
-    comm="apache2" exe="/usr/sbin/apache2" key=(null)
-2: type=PATH msg=audit(1582963860.249:1302615): item=0 name="/var/www/
-    Okay/files/products/1_102.50x50.jpg/.htaccess" nametype=UNKNOWN
+```
+1: type=SYSCALL msg=audit(1582963860.249:1302615): arch=c000003e syscall=2 success=no exit=-20 a0=7fb7c57d8eb8 a1=80000 a2=1b6 a3=1 items=1 ppid=21864 pid=26020 auid=4294967295 uid=33 gid=33 euid=33 suid=33 fsuid=33 egid=33 sgid=33 fsgid=33 tty=(none) ses=4294967295 comm="apache2" exe="/usr/sbin/apache2" key=(null)
+2: type=PATH msg=audit(1582963860.249:1302615): item=0 name="/var/www/ Okay/files/products/1_102.50x50.jpg/.htaccess" nametype=UNKNOWN
 3: type=PROCTITLE msg=audit(1582963860.249:1302615): proctitle=2F7573722F7
-4: type=SYSCALL msg=audit(1582963860.249:1302616): arch=c000003e syscall=2
-    success=yes exit=17 a0=7fb7bc606c88 a1=80000 a2=0 a3=7ffe636af6f0
-    items=1 ppid=21864 pid=26020 auid=4294967295 uid=33 gid=33 euid=33
-    suid=33 fsuid=33 egid=33 sgid=33 fsgid=33 tty=(none) ses=4294967295
-    comm="apache2" exe="/usr/sbin/apache2" key=(null)
-5: type=PATH msg=audit(1582963860.249:1302616): item=0 name="/var/www/
-    Okay/files/products/1_102.50x50.jpg" inode=398386 dev=fe:01 
-    mode=0100644 ouid=33 ogid=33 rdev=00:00 nametype=NORMAL
-\end{verbatim}
-\caption{Sample Audit logs.}
-\label{fig:audit_logs}
-\end{figure}
+4: type=SYSCALL msg=audit(1582963860.249:1302616): arch=c000003e syscall=2 success=yes exit=17 a0=7fb7bc606c88 a1=80000 a2=0 a3=7ffe636af6f0 items=1 ppid=21864 pid=26020 auid=4294967295 uid=33 gid=33 euid=33 suid=33 fsuid=33 egid=33 sgid=33 fsgid=33 tty=(none) ses=4294967295 comm="apache2" exe="/usr/sbin/apache2" key=(null)
+5: type=PATH msg=audit(1582963860.249:1302616): item=0 name="/var/www/ Okay/files/products/1_102.50x50.jpg" inode=398386 dev=fe:01 mode=0100644 ouid=33 ogid=33 rdev=00:00 nametype=NORMAL
+```
 
-Figure \ref{fig:audit_templates} shows the templates generated using the default configuration for Audit log data and Fig. \ref{fig:tree_audit} displays a visualization of the parser tree. Note that variable nodes were not manually labeled as in Fig. \ref{fig:tree_exim}, because the key-value structure of audit logs provide enough semantic information to understand the content of each variable. Reviewing and experimenting with the default configuration parameter values and especially $\theta_i$ is left as an exercise for the reader.
+Below are the templates generated using the default configuration for Audit log data and the figure displays a visualization of the parser tree. Note that variable nodes were not manually labeled as in the exim example before, because the key-value structure of audit logs provide enough semantic information to understand the content of each variable. Reviewing and experimenting with the default configuration parameter values and especially ``theta_i`` is left as an exercise for the reader.
 
-\begin{figure}
-\centering
-\begin{Verbatim}[commandchars=\\\{\}]
-1: type=USER_AUTH msg=audit(§): pid=§ uid=§ auid=§ ses=§ msg=
-    'op=PAM:authentication acct=§ exe="/usr/lib/dovecot/auth"
-    hostname=§ addr=§ terminal=dovecot res=success'
-2: type=USER_ACCT msg=audit(§): pid=§ uid=§ auid=§ ses=§ msg=
-    'op=PAM:accounting acct=§ exe="/usr/lib/dovecot/auth"
-    hostname=§ addr=§ terminal=dovecot res=success'
+```
+1: type=USER_AUTH msg=audit(§): pid=§ uid=§ auid=§ ses=§ msg='op=PAM:authentication acct=§ exe="/usr/lib/dovecot/auth" hostname=§ addr=§ terminal=dovecot res=success'
+2: type=USER_ACCT msg=audit(§): pid=§ uid=§ auid=§ ses=§ msg='op=PAM:accounting acct=§ exe="/usr/lib/dovecot/auth" hostname=§ addr=§ terminal=dovecot res=success'
 3: type=PROCTITLE msg=audit(§): proctitle=§
 4: type=SOCKADDR msg=audit(§): saddr=§
-5: type=SYSCALL msg=audit(§): arch=c000003e syscall=§ success=§
-    exit=§ a0=§ a1=§ a2=§ a3=§ items=§ ppid=§ pid=§ auid=§
-    uid=§ gid=§ euid=§ suid=§ fsuid=§ egid=§ sgid=§ fsgid=§
-    tty=(none) ses=§ comm=§ exe=§ key=(null)
+5: type=SYSCALL msg=audit(§): arch=c000003e syscall=§ success=§ exit=§ a0=§ a1=§ a2=§ a3=§ items=§ ppid=§ pid=§ auid=§ uid=§ gid=§ euid=§ suid=§ fsuid=§ egid=§ sgid=§ fsgid=§ tty=(none) ses=§ comm=§ exe=§ key=(null)
 6: type=EXECVE msg=audit(§): argc=§ a0=§
 7: type=EXECVE msg=audit(§): argc=§ a0=§ a1="-w"
 8: type=PATH msg=audit(§): item=§ name=§ §=§
-9: type=PATH msg=audit(§): item=§ name=§ §=§ dev=§ mode=§
-    ouid=§ ogid=§ rdev=§ nametype=§ nametype=§
-\end{Verbatim}
-\caption{Generated templates for the Audit logs.}
-\label{fig:audit_templates}
-\end{figure}
+9: type=PATH msg=audit(§): item=§ name=§ §=§ dev=§ mode=§ ouid=§ ogid=§ rdev=§ nametype=§ nametype=§
+```
 
-%\onecolumn
-\begin{figure}
-\centering
-%\begin{adjustbox}{scale=0.95,center}
-\includegraphics[width=1.55\linewidth,angle=90]{07_parsergen/graphics/tree_audit.pdf}
-%\end{adjustbox}
-\caption{Visualization of the generated parser tree for the Audit log file.}
-\label{fig:tree_audit}
-\end{figure}
+FIGURE 2 einbeinden
 
-\begin{trailer}{Try it out: Parser improvements}
-The last two event templates in Fig. \ref{fig:audit_templates} (lines 8. and 9.) both contain ``ยง=ยง``, which is different to all other key-value pairs where only the values were transformed to variables and keys remained static tokens. The two PATH type events (lines 2. and 5.) from Fig. \ref{fig:audit_logs} suggest that the keys ``nametype`` and ``inode`` were incorrectly merged to a variable by the parser generator. The reason for this is that both events are too similar, i.e., their similarity does not exceed the ``merge\_similarity`` threshold from the configuration. It is possible to fix this issue by increasing the threshold for merging two templates to a value larger than 1, however, this also introduces new problems. In particular, branches with few distinct tokens that are followed by similar nodes and should thus be merged, e.g., frequently occurring values following ``a3=``, remain as static nodes rather than variables.
-\end{trailer}
+### Try it out: Parser improvements
+The last two event templates (lines 8. and 9.) both contain ``§=§``, which is different to all other key-value pairs where only the values were transformed to variables and keys remained static tokens. The two PATH type events (lines 2. and 5.) suggest that the keys ``nametype`` and ``inode`` were incorrectly merged to a variable by the parser generator. The reason for this is that both events are too similar, i.e., their similarity does not exceed the ``merge_similarity`` threshold from the configuration. It is possible to fix this issue by increasing the threshold for merging two templates to a value larger than 1, however, this also introduces new problems. In particular, branches with few distinct tokens that are followed by similar nodes and should thus be merged, e.g., frequently occurring values following ``a3=``, remain as static nodes rather than variables.
+
