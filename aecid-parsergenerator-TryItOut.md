@@ -28,7 +28,7 @@ Several important aspects are visible for the log data at hand: (i) Each log lin
 
 With this knowledge, it is possible to set the configuration of the parser generator. First, the timestamp should be neglected by the parser generator, since it is necessary to manually define a dedicated parsing element for the specific format of the timestamp. This is achieved by setting ``time_stamp_length=19``. Next, to enable proper parsing of the lines, it is essential to define an appropriate set of delimiters used to tokenize the lines. According to aforementioned observations, the list should include whitespaces and equal signs and is further extended by angle brackets that are sometimes placed around mail addresses in the logs, i.e., delimiters = [' ', '=', '<', '>']. 
 
-### Try it out: Run the parser generator on the Exim Mainlog file}
+### Try it out: Run the parser generator on the Exim Mainlog file
 The aforementioned observations were taken into account when configuring the default settings for the Exim Mainlog. Copy and review the default configuration using the commands:
 
 ```
@@ -112,7 +112,7 @@ merge_similarity = 0.8 # Threshold to merge branches [0, 1]
 
 Similar to the logs of the Exim service, it is possible to differentiate between different Audit log events. The sample logs displayed below make it clear that the ``type`` parameter at the beginning of each log line defines which key-value pairs will appear in the remainder of the line. It therefore makes sense to create a branch in the parser tree at this token. However, going through the log file in more detail shows that some event types appear much more infrequent than others. For example, the type ``USER_AUTH`` only appears in 4 of the 20000 log lines. To avoid setting ``theta1`` to such a small value and accept many unnecessary branches at other points of the tree, it is possible to specify a list of positions in the variable ``force_var`` where the parser generator produces branches for all occurring tokens. Since the fixed string ``type`` is at position 0 and the equals sign is at position 1, the position 2 is appended to this list, i.e., ``force_var = [2]``.
 
-### Try it out: Run parser generator on Audit logs}
+### Try it out: Run parser generator on Audit logs
 As with the Exim Mainlog file, first view the first five lines of the log file for a manual analysis using the command:
 ```
 head -n 5 data/in/mainlog
