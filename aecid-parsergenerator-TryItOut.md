@@ -1,22 +1,18 @@
-This section outlines two exemplary applications of the parser generator. The log data used for the demonstrations is from the AIT-LDSv1.1 (refer to Appx. \ref{ch:appendix-lds}). In particular, logs from the Exim agent as well as Audit log data were selected, because the events in these data sets occur in sufficiently high volume to be suited for automatic parser generation and are diverse enough to yield interesting parser trees that are representative for other real-world use cases.
+This wiki outlines two exemplary applications of the parser generator. The log data used for the demonstrations is from the AIT-LDSv1.1 (https://zenodo.org/record/4264796). In particular, logs from the Exim agent as well as Audit log data were selected, because the events in these data sets occur in sufficiently high volume to be suited for automatic parser generation and are diverse enough to yield interesting parser trees that are representative for other real-world use cases.
 
-Readers are encouraged to follow the experiments described in this section by running them on their own machines. The parser generator tool (V1.0.0) as well as sample log data, default configurations, and exemplary results are available online\footnote{\url{https://github.com/ait-aecid/aecid-parsergenerator}}\footnote{Note that the implementation of the aecid-parsergenerator demonstrated in this try-it-out includes new features that go beyond the theoretical discussions of the previous sections. In particular, the third rule stated in Sect. \ref{aecidpgrules} is updated to support combinations of static and variable nodes, and a branch similarity metric is used to merge nodes followed by similar sub-trees. Further details can be found in the repository of the aecid-parsergenerator.}. The log data sets provided in the repository contain small sets of randomly selected logs from different testbeds and time periods of normal behavior. This is reasonable, because running the parser generator on more complex data is likely to yield parsers that generalize well over many systems. The goal is to obtain a log parser that is able to process logs from all testbeds in a way that supports further analysis, while at the same time reducing the number of unparsed lines, i.e., log lines with syntaxes that do not fit the parser tree, to a minimum.
+Readers are encouraged to follow the experiments described in this wiki by running them on their own machines. The parser generator tool (V1.0.0) as well as sample log data, default configurations, and exemplary results are available online (https://github.com/ait-aecid/aecid-parsergenerator). The log data sets provided in the repository contain small sets of randomly selected logs from different testbeds and time periods of normal behavior. This is reasonable, because running the parser generator on more complex data is likely to yield parsers that generalize well over many systems. The goal is to obtain a log parser that is able to process logs from all testbeds in a way that supports further analysis, while at the same time reducing the number of unparsed lines, i.e., log lines with syntaxes that do not fit the parser tree, to a minimum.
 
-\subsection{Exim Mainlog}
+## Exim Mainlog
 
-The Exim Mainlog file used in this demonstration contains 12860 log lines. Figure \ref{fig:exim_logs} shows a section of the log file that contains several different events. As a starting point for running the parser generator, it is always reasonable to first inspect the raw logs in order to obtain a basic understanding of the log syntax as well as the diversity of events and tokens. 
+The Exim Mainlog file used in this demonstration contains 12860 log lines. Below, you find a section of the log file that contains several different events. As a starting point for running the parser generator, it is always reasonable to first inspect the raw logs in order to obtain a basic understanding of the log syntax as well as the diversity of events and tokens. 
 
-\begin{trailer}{Try it out: Inspect Exim Mainlog file}
-Print the first 9 lines of the Exim Mainlog file (cf. Fig. \ref{fig:exim_logs}) using the command:
-\begin{verbatim}
+Print the first 9 lines of the Exim Mainlog file using the command:
+```
 head -n 9 data/in/mainlog
-\end{verbatim}
+```
 and identify the occurring event types.
-\end{trailer}
 
-\begin{figure}
-\centering
-\begin{verbatim}
+```
 1: 2020-02-29 00:03:40 1j7pbY-0008Ht-Oi <= kelsey@mail.cup.com 
     U=www-data P=local S=2324 id=O82V79Bod2zWze3R@mail.cup.com
 2: 2020-02-29 00:03:40 1j7pbY-0008Ht-Oi => latrice 
@@ -31,10 +27,7 @@ and identify the occurring event types.
 7: 2020-02-29 00:04:23 1j7pcF-0008Ic-AW Completed
 8: 2020-02-29 00:04:25 Start queue run: pid=31912
 9: 2020-02-29 00:04:25 End queue run: pid=31912
-\end{verbatim}
-\caption{Sample lines from the Exim Mainlog file.}
-\label{fig:exim_logs}
-\end{figure}
+```
 
 Several important aspects are visible for the log data at hand: (i) Each log line is preceded by a timestamp, (ii) the token after the timestamps is either a fixed keyword for an event (``Start'' or ``End'') or an internal message ID that should be considered as a variable, (iii) incoming and outgoing message events are differentiated by the tokens ``<='' and ``=>'' respectively, and (iv) several key-value pairs exist that are separated by an equals sign, e.g., ``U=www-data'' and ``pid=31912''.
 
